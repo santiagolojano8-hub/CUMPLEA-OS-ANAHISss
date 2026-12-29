@@ -1,0 +1,2344 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Una sorpresa para Anahí</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body,
+    html {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: #160529;
+      color: white;
+      overflow: hidden;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    /* CONTENEDOR PRINCIPAL */
+    #app-frame {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      background: radial-gradient(circle at 50% 35%, #5c155b 0%, #2a0845 55%, #110221 100%);
+      overflow: hidden;
+    }
+
+    /* ESQUINAS FLORALES */
+    .corner-flowers {
+      position: absolute;
+      width: 225px;
+      height: 225px;
+      z-index: 6;
+      pointer-events: none;
+      filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.38));
+    }
+
+    #flowers-tl {
+      top: 4px;
+      left: 4px;
+    }
+
+    #flowers-tr {
+      top: 4px;
+      right: 4px;
+      transform: scaleX(-1);
+    }
+
+    #flowers-bl {
+      bottom: 4px;
+      left: 4px;
+      transform: scaleY(-1);
+    }
+
+    #flowers-br {
+      bottom: 4px;
+      right: 4px;
+      transform: scale(-1);
+    }
+
+    /* BOTÓN SECRETO: UN POQUITO MÁS VISIBLE PERO CAMUFLADO */
+    #secret-trigger {
+      position: absolute;
+      top: 28px;
+      right: 84px;
+      width: 40px;
+      height: 40px;
+      z-index: 150;
+      background: radial-gradient(circle, rgba(255, 224, 102, 0.36) 0%, rgba(255, 77, 141, 0.12) 65%, transparent 100%);
+      border: 1px solid rgba(255, 224, 102, 0.62);
+      border-radius: 50%;
+      cursor: pointer;
+      color: #fff3b0;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 16px rgba(255, 209, 102, 0.45);
+      animation: ghostHint 3.2s ease-in-out infinite;
+      transition: transform 0.25s ease, opacity 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    #secret-trigger::after {
+      content: "";
+      position: absolute;
+      inset: 3px;
+      border-radius: 50%;
+      border: 1px dashed rgba(255, 243, 176, 0.68);
+      opacity: 0.85;
+    }
+
+    #secret-trigger:hover {
+      opacity: 1 !important;
+      transform: scale(1.22);
+      box-shadow: 0 0 24px rgba(255, 224, 102, 0.9);
+    }
+
+    @keyframes ghostHint {
+      0%,
+      100% {
+        opacity: 0.56;
+        transform: scale(0.97);
+      }
+      50% {
+        opacity: 0.95;
+        transform: scale(1.08);
+      }
+    }
+
+    /* BOTONES SUPERIORES */
+    #music-control {
+      position: absolute;
+      top: 24px;
+      right: 24px;
+      z-index: 100;
+      background: linear-gradient(135deg, #ff4d8d, #c9184a);
+      border: 2px solid #ffd6e0;
+      color: #fff;
+      border-radius: 50%;
+      width: 48px;
+      height: 48px;
+      font-size: 20px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 20px rgba(255, 77, 141, 0.75);
+      transition: transform 0.2s;
+    }
+
+    #music-control:active {
+      transform: scale(0.9);
+    }
+
+    #lock-btn {
+      position: absolute;
+      top: 22px;
+      left: 22px;
+      z-index: 100;
+      background: rgba(18, 5, 36, 0.78);
+      border: 2px solid #ffd166;
+      color: #ffd166;
+      border-radius: 50%;
+      width: 48px;
+      height: 48px;
+      font-size: 20px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 15px rgba(255, 209, 102, 0.4);
+      transition: transform 0.2s;
+    }
+
+    #lock-btn:active {
+      transform: scale(0.9);
+    }
+
+    #fullscreen-btn {
+      position: absolute;
+      top: 22px;
+      left: 80px;
+      z-index: 100;
+      background: rgba(18, 5, 36, 0.78);
+      border: 2px solid #4cc9f0;
+      color: #4cc9f0;
+      border-radius: 50%;
+      width: 48px;
+      height: 48px;
+      font-size: 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 15px rgba(76, 201, 240, 0.4);
+      transition: transform 0.2s;
+    }
+
+    #fullscreen-btn:active {
+      transform: scale(0.9);
+    }
+
+    /* PANTALLA DE BLOQUEO */
+    #lock-screen {
+      position: absolute;
+      inset: 0;
+      z-index: 200;
+      background: radial-gradient(circle at center, #4a0e67 0%, #240442 70%, #0d011c 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 25px;
+      text-align: center;
+    }
+
+    .lock-box {
+      background: rgba(42, 12, 72, 0.94);
+      border: 2px solid #ff8fab;
+      border-radius: 24px;
+      padding: 30px;
+      width: 100%;
+      max-width: 380px;
+      box-shadow: 0 15px 50px rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(10px);
+    }
+
+    .countdown-grid {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin: 15px 0;
+    }
+
+    .time-box {
+      background: #17042b;
+      border: 1px solid #ff758f;
+      border-radius: 12px;
+      padding: 10px;
+      min-width: 68px;
+    }
+
+    .time-num {
+      font-size: 20px;
+      font-weight: bold;
+      color: #ffd166;
+    }
+
+    .time-label {
+      font-size: 10px;
+      color: #ffccd5;
+      text-transform: uppercase;
+    }
+
+    .pin-input {
+      width: 100%;
+      padding: 14px;
+      background: #0f021e;
+      border: 2px solid #ffd166;
+      border-radius: 14px;
+      color: white;
+      font-size: 18px;
+      text-align: center;
+      margin-top: 12px;
+      outline: none;
+      letter-spacing: 3px;
+    }
+
+    /* ESCENA INICIAL */
+    main {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      padding: 20px;
+      z-index: 2;
+    }
+
+    h2 {
+      font-size: 22px;
+      letter-spacing: 4px;
+      color: #ffd6e0;
+      font-weight: 600;
+      text-align: center;
+      margin-bottom: 25px;
+      text-shadow: 0 2px 15px rgba(255, 117, 143, 0.8);
+    }
+
+    .stage {
+      width: min(90vw, 360px);
+      height: 320px;
+      position: relative;
+    }
+
+    svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    .body {
+      transform-origin: center;
+      animation: float 3s ease-in-out infinite;
+    }
+
+    .lid {
+      transform-origin: 50% 85%;
+      transition: transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1.2);
+    }
+
+    .open .lid {
+      transform: translate(-20px, -190px) rotate(-20deg);
+    }
+
+    .open .body {
+      animation: pop 0.5s ease-out;
+    }
+
+    button.main-btn {
+      padding: 16px 42px;
+      border: 2px solid #ffd6e0;
+      border-radius: 40px;
+      background: linear-gradient(135deg, #ff4d8d, #b5179e);
+      color: white;
+      font-size: 18px;
+      font-weight: bold;
+      letter-spacing: 1.5px;
+      box-shadow: 0 8px 30px rgba(255, 77, 141, 0.6);
+      cursor: pointer;
+      z-index: 2;
+      margin-top: 25px;
+      transition: transform 0.2s;
+    }
+
+    button.main-btn:active {
+      transform: scale(0.94);
+    }
+
+    #confetti,
+    #balloons {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    #confetti {
+      z-index: 5;
+    }
+
+    #balloons {
+      z-index: 4;
+    }
+
+    .bit {
+      position: absolute;
+      top: -20px;
+      width: 8px;
+      height: 12px;
+      background: var(--c);
+      animation: fall var(--t) linear var(--d) forwards;
+    }
+
+    .balloon {
+      position: absolute;
+      bottom: -130px;
+      width: 45px;
+      height: 55px;
+      background: var(--c);
+      border: 2px solid #ffffffa0;
+      border-radius: 50% 50% 45% 45%;
+      box-shadow: inset -7px -5px #0002, inset 5px 4px #fff4;
+      animation: rise var(--t) ease-in var(--d) forwards;
+    }
+
+    .balloon:after {
+      content: "";
+      position: absolute;
+      top: 53px;
+      left: 21px;
+      height: 65px;
+      border-left: 1px solid #ffffff8a;
+    }
+
+    @keyframes float {
+      50% {
+        transform: translateY(-8px) rotate(1deg);
+      }
+    }
+
+    @keyframes pop {
+      40% {
+        transform: translateY(12px) scale(1.06, 0.92);
+      }
+    }
+
+    @keyframes fall {
+      to {
+        transform: translate(var(--x), 110vh) rotate(850deg);
+      }
+    }
+
+    @keyframes rise {
+      to {
+        transform: translate(25px, -125vh) rotate(12deg);
+      }
+    }
+
+    /* ESCENA DE LA TORTA */
+    #cake-scene {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 2s ease;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 42%, #7a1c6e 0%, #3b0d59 48%, #16042b 100%);
+    }
+
+    #cake-scene.active {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .ambient-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    .ambient-spark {
+      position: absolute;
+      border-radius: 50%;
+      animation: sparkFloat ease-in-out infinite alternate;
+    }
+
+    .ambient-star {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      background: #ffe066;
+      clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+      opacity: 0.65;
+      animation: twinkle ease-in-out infinite alternate;
+    }
+
+    @keyframes sparkFloat {
+      0% {
+        transform: translateY(0) scale(0.8);
+        opacity: 0.35;
+      }
+      100% {
+        transform: translateY(-20px) scale(1.25);
+        opacity: 0.85;
+      }
+    }
+
+    @keyframes twinkle {
+      0% {
+        transform: scale(0.55) rotate(0deg);
+        opacity: 0.25;
+      }
+      100% {
+        transform: scale(1.15) rotate(20deg);
+        opacity: 0.9;
+      }
+    }
+
+    .cake-wrapper-pro {
+      position: relative;
+      width: 420px;
+      height: 410px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2;
+    }
+
+    .cake-candles-container {
+      position: absolute;
+      top: 68px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 22px;
+      z-index: 10;
+    }
+
+    .candle-column {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+
+    .candle-column:hover {
+      transform: translateY(-2px);
+    }
+
+    .candle-tag {
+      font-size: 11px;
+      font-weight: bold;
+      color: #fff3b0;
+      margin-bottom: 4px;
+      text-shadow: 0 0 8px #ff2a85, 0 1px 3px #000;
+      white-space: nowrap;
+    }
+
+    .real-candle {
+      width: 14px;
+      height: 58px;
+      background: linear-gradient(90deg, #ffb3c6 0%, #fff0f5 35%, #ff4d8d 100%);
+      border-radius: 7px 7px 4px 4px;
+      position: relative;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4), inset 0 -4px 6px rgba(180, 20, 80, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.65);
+    }
+
+    .real-candle::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        -30deg,
+        transparent,
+        transparent 6px,
+        rgba(255, 255, 255, 0.85) 6px,
+        rgba(255, 255, 255, 0.85) 10px
+      );
+      border-radius: 7px 7px 4px 4px;
+    }
+
+    .real-candle .wax-base {
+      position: absolute;
+      bottom: -3px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 20px;
+      height: 7px;
+      background: #fff0f5;
+      border-radius: 50%;
+    }
+
+    .real-candle::after {
+      content: "";
+      position: absolute;
+      top: -7px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 2px;
+      height: 7px;
+      background: #2b2d42;
+      border-radius: 1px;
+    }
+
+    .real-flame {
+      position: absolute;
+      top: -29px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 15px;
+      height: 25px;
+      background: radial-gradient(
+        circle at 50% 70%,
+        #ffffff 12%,
+        #ffe066 42%,
+        #ff7b00 72%,
+        rgba(255, 70, 0, 0) 100%
+      );
+      border-radius: 50% 50% 35% 35%;
+      box-shadow: 0 0 18px #ffd166, 0 0 32px #ff8500;
+      opacity: 0;
+      transition: opacity 0.8s ease;
+      animation: flameFlicker 0.32s infinite alternate;
+    }
+
+    .real-flame.lit {
+      opacity: 1;
+    }
+
+    .real-flame.out {
+      opacity: 0 !important;
+    }
+
+    @keyframes flameFlicker {
+      0% {
+        transform: translateX(-50%) scale(0.98) rotate(-3deg);
+      }
+      100% {
+        transform: translateX(-50%) scale(1.14) rotate(3deg);
+      }
+    }
+
+    .instruction-text {
+      margin-top: 10px;
+      font-size: 17px;
+      color: #ffd166;
+      text-align: center;
+      letter-spacing: 1px;
+      opacity: 0;
+      transition: opacity 1s ease;
+      max-width: 85%;
+      text-shadow: 0 0 12px rgba(0, 0, 0, 0.9), 0 0 8px #ff4d8d;
+      z-index: 2;
+    }
+
+    .instruction-text.show {
+      opacity: 1;
+    }
+
+    .modal-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(20, 5, 35, 0.88);
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.5s ease;
+      backdrop-filter: blur(8px);
+    }
+
+    .modal-overlay.active {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .modal-overlay.secret-top {
+      z-index: 260;
+    }
+
+    .close-btn {
+      margin-top: 16px;
+      padding: 11px 24px;
+      background: #ffd166;
+      color: #3a0ca3;
+      border: none;
+      border-radius: 22px;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 0 18px rgba(255, 209, 102, 0.6);
+      font-size: 14px;
+    }
+
+    /* CARTA CON BOLÍGRAFO */
+    .paper-box {
+      background: linear-gradient(145deg, #fff8eb 0%, #f7e6cf 100%);
+      border: 3px solid #d4a373;
+      border-radius: 16px;
+      padding: 30px 28px;
+      max-width: 460px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 12px 45px rgba(0, 0, 0, 0.55), inset 0 0 30px rgba(190, 140, 90, 0.22);
+      color: #3c2415;
+      line-height: 1.7;
+      font-size: 17px;
+      max-height: 82vh;
+      overflow-y: auto;
+      font-family: 'Brush Script MT', 'Segoe Script', 'Apple Chancery', 'Georgia', cursive, serif;
+    }
+
+    .typed-wrap {
+      text-align: left;
+      min-height: 190px;
+      font-size: 18px;
+      line-height: 1.85;
+      color: #2f1b12;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+    }
+
+    .pen-cursor {
+      display: inline-block;
+      font-style: normal;
+      font-size: 20px;
+      margin-left: 2px;
+      transform-origin: bottom left;
+      animation: penWrite 0.25s infinite alternate;
+    }
+
+    @keyframes penWrite {
+      0% {
+        transform: rotate(-18deg) translateY(0);
+      }
+      100% {
+        transform: rotate(-8deg) translateY(-3px);
+      }
+    }
+
+    .card-box {
+      background: linear-gradient(135deg, #3a0ca3, #7209b7);
+      border: 2px solid #ffd166;
+      border-radius: 20px;
+      padding: 26px;
+      max-width: 420px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 0 35px rgba(255, 209, 102, 0.4);
+      color: #fff;
+      line-height: 1.6;
+      font-size: 15px;
+      max-height: 82vh;
+      overflow-y: auto;
+    }
+
+    /* JUEGO POKÉMON REDISEÑADO */
+    .game-box {
+      background: radial-gradient(circle at top, #4b127d 0%, #190033 82%);
+      border: 2px solid #4cc9f0;
+      border-radius: 26px;
+      padding: 26px;
+      width: 100%;
+      max-width: 410px;
+      text-align: center;
+      box-shadow: 0 0 42px rgba(76, 201, 240, 0.45), inset 0 0 24px rgba(255, 112, 166, 0.12);
+    }
+
+    .game-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(76, 201, 240, 0.18);
+      border: 1px solid rgba(76, 201, 240, 0.5);
+      color: #caf0f8;
+      font-size: 11px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .score-board {
+      font-size: 22px;
+      color: #ffd166;
+      font-weight: bold;
+      margin-bottom: 8px;
+    }
+
+    .score-bar {
+      width: 100%;
+      height: 12px;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 16px;
+      border: 1px solid rgba(76, 201, 240, 0.45);
+    }
+
+    .score-bar-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #4cc9f0, #ff70a6, #ffd166);
+      box-shadow: 0 0 14px rgba(255, 209, 102, 0.65);
+      transition: width 0.25s ease;
+    }
+
+    .pokeball-btn {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      background: linear-gradient(to bottom, #ff2e63 48%, #111 48%, #111 54%, #ffffff 54%);
+      border: 4px solid #fff;
+      margin: 10px auto 16px;
+      cursor: pointer;
+      position: relative;
+      box-shadow: 0 0 28px rgba(255, 46, 99, 0.6), inset 0 8px 14px rgba(255, 255, 255, 0.35);
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
+    }
+
+    .pokeball-btn:hover {
+      box-shadow: 0 0 36px rgba(255, 209, 102, 0.75), inset 0 8px 14px rgba(255, 255, 255, 0.45);
+    }
+
+    .pokeball-btn:before {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 0;
+      width: 100%;
+      height: 6px;
+      background: #111;
+      transform: translateY(-50%);
+    }
+
+    .pokeball-btn:after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 24px;
+      height: 24px;
+      background: #fff;
+      border: 4px solid #111;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      box-shadow: 0 0 10px #ffd166;
+    }
+
+    .pokeball-btn.catch-pop {
+      transform: scale(0.9) rotate(-14deg);
+    }
+
+    .poke-card-stage {
+      min-height: 126px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at center, rgba(255, 209, 102, 0.16), rgba(255, 255, 255, 0.04));
+      border: 1.5px solid rgba(255, 209, 102, 0.42);
+      border-radius: 18px;
+      padding: 12px;
+      box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.35);
+    }
+
+    .poke-img-display {
+      width: 96px;
+      height: 96px;
+      object-fit: contain;
+      filter: drop-shadow(0 0 14px rgba(255, 255, 255, 0.85));
+    }
+
+    .quiz-option {
+      background: #480ca8;
+      border: 1.5px solid #4cc9f0;
+      border-radius: 14px;
+      padding: 12px;
+      margin: 10px 0;
+      cursor: pointer;
+      font-size: 14px;
+      transition: background 0.2s, transform 0.15s;
+    }
+
+    .quiz-option:hover {
+      background: #560bad;
+      transform: translateY(-1px);
+    }
+
+    /* RASPADITA */
+    .scratch-container {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin: 18px 0;
+    }
+
+    .scratch-card-wrapper {
+      position: relative;
+      width: 100%;
+      height: 64px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 2px solid #ffd166;
+      cursor: pointer;
+    }
+
+    .scratch-content {
+      position: absolute;
+      inset: 0;
+      background: #480ca8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 14px;
+      padding: 6px;
+      text-align: center;
+    }
+
+    .scratch-content.green {
+      background: #2a9d8f !important;
+      border-color: #52b788 !important;
+      color: #fff;
+    }
+
+    .scratch-content.red {
+      background: #e63946 !important;
+      border-color: #ff758f !important;
+      color: #fff;
+    }
+
+    canvas.scratch-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+      z-index: 5;
+      touch-action: none;
+    }
+
+    .shake {
+      animation: shakeAnim 0.1s infinite alternate;
+    }
+
+    @keyframes shakeAnim {
+      0% {
+        transform: translate(4px, 4px);
+      }
+      50% {
+        transform: translate(-4px, -3px);
+      }
+      100% {
+        transform: translate(3px, 2px);
+      }
+    }
+
+    /* JUEGO ESCONDIDO DE 6 NIVELES REDISEÑADO */
+    .hardcore-box {
+      background: radial-gradient(circle at top, #5a189a 0%, #16042b 78%);
+      border: 2px solid #ffd166;
+      border-radius: 26px;
+      padding: 22px;
+      max-width: 468px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 0 48px rgba(255, 77, 141, 0.38), 0 0 28px rgba(76, 201, 240, 0.22);
+    }
+
+    .hardcore-hud {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      color: #ffd166;
+      margin-bottom: 8px;
+      font-weight: bold;
+      background: rgba(13, 2, 27, 0.72);
+      padding: 8px 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 209, 102, 0.35);
+    }
+
+    .hc-progress {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .hc-step {
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      transition: background 0.25s, box-shadow 0.25s;
+    }
+
+    .hc-step.done {
+      background: #52b788;
+      box-shadow: 0 0 10px #52b788;
+    }
+
+    .hc-step.current {
+      background: #ffd166;
+      box-shadow: 0 0 10px #ffd166;
+    }
+
+    .hc-lives {
+      color: #ff8fab;
+      letter-spacing: 2px;
+    }
+
+    #hardcore-arena {
+      position: relative;
+      width: 100%;
+      height: 282px;
+      background:
+        linear-gradient(rgba(255, 209, 102, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 209, 102, 0.05) 1px, transparent 1px),
+        radial-gradient(circle at 50% 50%, #2a0a52 0%, #0b0118 100%);
+      background-size: 26px 26px, 26px 26px, 100% 100%;
+      border: 2px solid #ff4d8d;
+      border-radius: 20px;
+      overflow: hidden;
+      touch-action: none;
+      box-shadow: inset 0 0 32px rgba(0, 0, 0, 0.82);
+    }
+
+    .hc-arena-flash {
+      animation: arenaClear 0.45s ease;
+    }
+
+    @keyframes arenaClear {
+      0% {
+        box-shadow: inset 0 0 0 #52b788;
+      }
+      50% {
+        box-shadow: inset 0 0 42px #52b788;
+      }
+      100% {
+        box-shadow: inset 0 0 32px rgba(0, 0, 0, 0.82);
+      }
+    }
+
+    .hc-player {
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #fff 18%, #ffd166 72%);
+      box-shadow: 0 0 20px #ffd166, 0 0 0 4px rgba(255, 209, 102, 0.24);
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    .hc-orb {
+      position: absolute;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #ffd6e0, #ff4d8d 55%, #9d0208 100%);
+      box-shadow: 0 0 14px rgba(255, 77, 141, 0.9);
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .hc-star-gem {
+      position: absolute;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #fff8d6 18%, #ffd166 62%, #f77f00 100%);
+      border: 2px solid #fff;
+      box-shadow: 0 0 20px #ffd166;
+      transform: translate(-50%, -50%);
+      cursor: pointer;
+      touch-action: manipulation;
+      z-index: 6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #3a0ca3;
+      font-weight: bold;
+      font-size: 18px;
+    }
+
+    .hc-target {
+      position: absolute;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #e0fbfc 16%, #4cc9f0 60%, #0077b6 100%);
+      border: 2px solid #fff;
+      box-shadow: 0 0 22px #4cc9f0, 0 0 0 5px rgba(76, 201, 240, 0.24);
+      transform: translate(-50%, -50%);
+      cursor: pointer;
+      touch-action: manipulation;
+      z-index: 6;
+      animation: targetPulse 0.65s infinite alternate;
+    }
+
+    @keyframes targetPulse {
+      0% {
+        transform: translate(-50%, -50%) scale(0.95);
+      }
+      100% {
+        transform: translate(-50%, -50%) scale(1.1);
+      }
+    }
+
+    .hc-seq-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      width: 100%;
+      height: 100%;
+      padding: 18px;
+    }
+
+    .hc-pad {
+      border: 2px solid rgba(255, 143, 171, 0.75);
+      border-radius: 16px;
+      background: linear-gradient(145deg, #3c0e6b, #16032b);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      color: rgba(255, 243, 176, 0.78);
+      font-weight: bold;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      transition: transform 0.1s, background 0.15s, box-shadow 0.15s;
+    }
+
+    .hc-pad.flash {
+      background: radial-gradient(circle, #fff, #ffd166);
+      color: #240046;
+      transform: scale(0.95);
+      box-shadow: 0 0 26px #ffd166;
+    }
+
+    /* GRAN FINAL */
+    #darkness-screen {
+      position: absolute;
+      inset: 0;
+      background: #000;
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 2s ease;
+      text-align: center;
+      padding: 20px;
+    }
+
+    #darkness-screen.active {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    #final-screen {
+      position: absolute;
+      inset: 0;
+      z-index: 40;
+      background: radial-gradient(circle at center, #ff70a6 0%, #b5179e 40%, #3a0ca3 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 1.5s ease;
+      text-align: center;
+      padding: 20px;
+    }
+
+    #final-screen.active {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .final-pokemon-container {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 15px;
+      margin: 20px 0;
+    }
+
+    .final-poke-img {
+      width: 100px;
+      height: 100px;
+      object-fit: contain;
+      filter: drop-shadow(0 0 18px rgba(255, 255, 255, 0.9));
+      animation: bounce 2s infinite alternate;
+    }
+
+    @keyframes bounce {
+      0% {
+        transform: translateY(0);
+      }
+      100% {
+        transform: translateY(-18px);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="app-frame">
+    <button id="secret-trigger" onclick="openHardcoreGame()" aria-label="Reto secreto">✦</button>
+
+    <svg style="position:absolute;width:0;height:0" aria-hidden="true">
+      <defs>
+        <radialGradient id="flowerPetalGrad" cx="50%" cy="30%" r="70%">
+          <stop offset="0%" stop-color="#ffe5ec" />
+          <stop offset="55%" stop-color="#ff8fab" />
+          <stop offset="100%" stop-color="#d9046c" />
+        </radialGradient>
+        <radialGradient id="flowerPetalLav" cx="50%" cy="30%" r="70%">
+          <stop offset="0%" stop-color="#fff0f6" />
+          <stop offset="55%" stop-color="#f7aef8" />
+          <stop offset="100%" stop-color="#b5179e" />
+        </radialGradient>
+        <linearGradient id="leafGradPro" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#b7e4c7" />
+          <stop offset="55%" stop-color="#52b788" />
+          <stop offset="100%" stop-color="#2d6a4f" />
+        </linearGradient>
+        <g id="realFlowerPink">
+          <ellipse cx="0" cy="-14" rx="9" ry="13" fill="url(#flowerPetalGrad)" stroke="#a4133c" stroke-width="0.8" />
+          <ellipse cx="0" cy="-14" rx="9" ry="13" fill="url(#flowerPetalGrad)" stroke="#a4133c" stroke-width="0.8" transform="rotate(72)" />
+          <ellipse cx="0" cy="-14" rx="9" ry="13" fill="url(#flowerPetalGrad)" stroke="#a4133c" stroke-width="0.8" transform="rotate(144)" />
+          <ellipse cx="0" cy="-14" rx="9" ry="13" fill="url(#flowerPetalGrad)" stroke="#a4133c" stroke-width="0.8" transform="rotate(216)" />
+          <ellipse cx="0" cy="-14" rx="9" ry="13" fill="url(#flowerPetalGrad)" stroke="#a4133c" stroke-width="0.8" transform="rotate(288)" />
+          <circle cx="0" cy="0" r="6" fill="#ffd166" stroke="#f77f00" stroke-width="1" />
+        </g>
+        <g id="realFlowerLav">
+          <ellipse cx="0" cy="-12" rx="7.5" ry="11" fill="url(#flowerPetalLav)" stroke="#7209b7" stroke-width="0.8" />
+          <ellipse cx="0" cy="-12" rx="7.5" ry="11" fill="url(#flowerPetalLav)" stroke="#7209b7" stroke-width="0.8" transform="rotate(72)" />
+          <ellipse cx="0" cy="-12" rx="7.5" ry="11" fill="url(#flowerPetalLav)" stroke="#7209b7" stroke-width="0.8" transform="rotate(144)" />
+          <ellipse cx="0" cy="-12" rx="7.5" ry="11" fill="url(#flowerPetalLav)" stroke="#7209b7" stroke-width="0.8" transform="rotate(216)" />
+          <ellipse cx="0" cy="-12" rx="7.5" ry="11" fill="url(#flowerPetalLav)" stroke="#7209b7" stroke-width="0.8" transform="rotate(288)" />
+          <circle cx="0" cy="0" r="5" fill="#ffe066" stroke="#d97706" stroke-width="0.9" />
+        </g>
+        <g id="cornerBouquet">
+          <path d="M12 125 Q30 40 132 18" fill="none" stroke="#40916c" stroke-width="2.5" stroke-linecap="round" />
+          <path d="M22 48 C6 36 10 20 26 26 C30 34 27 42 22 48 Z" fill="url(#leafGradPro)" stroke="#1b4332" stroke-width="1" />
+          <path d="M62 22 C74 8 88 15 80 28 C72 28 66 26 62 22 Z" fill="url(#leafGradPro)" stroke="#1b4332" stroke-width="1" />
+          <path d="M108 16 C122 6 134 14 124 26 C116 25 111 22 108 16 Z" fill="url(#leafGradPro)" stroke="#1b4332" stroke-width="1" />
+          <path d="M24 94 C10 100 12 116 26 112 C28 104 27 98 24 94 Z" fill="url(#leafGradPro)" stroke="#1b4332" stroke-width="1" />
+          <path d="M58 62 C72 60 76 74 64 80 C58 75 57 68 58 62 Z" fill="url(#leafGradPro)" stroke="#1b4332" stroke-width="1" />
+          <use href="#realFlowerPink" transform="translate(46, 44) scale(1.08)" />
+          <use href="#realFlowerLav" transform="translate(96, 26) scale(0.9)" />
+          <use href="#realFlowerLav" transform="translate(26, 94) scale(0.88)" />
+          <use href="#realFlowerPink" transform="translate(132, 22) scale(0.62)" />
+          <use href="#realFlowerPink" transform="translate(20, 128) scale(0.62)" />
+        </g>
+      </defs>
+    </svg>
+
+    <svg class="corner-flowers" id="flowers-tl" viewBox="0 0 160 160"><use href="#cornerBouquet" /></svg>
+    <svg class="corner-flowers" id="flowers-tr" viewBox="0 0 160 160"><use href="#cornerBouquet" /></svg>
+    <svg class="corner-flowers" id="flowers-bl" viewBox="0 0 160 160"><use href="#cornerBouquet" /></svg>
+    <svg class="corner-flowers" id="flowers-br" viewBox="0 0 160 160"><use href="#cornerBouquet" /></svg>
+
+    <button id="lock-btn" onclick="promptCode()" title="Desbloquear con código">🔒</button>
+    <button id="fullscreen-btn" onclick="toggleFullscreen()" title="Pantalla completa">⛶</button>
+    <button id="music-control" onclick="toggleMusic()">🔊</button>
+
+    <div id="lock-screen">
+      <div class="lock-box">
+        <h3 style="color:#ffd166;margin-top:0">🔒 Sorpresa Bloqueada</h3>
+        <p style="font-size:12px;color:#ffcad4;margin-bottom:12px">Se abrirá automáticamente el 10 de Julio de 2027 o ingresa tu código secreto:</p>
+        <div class="countdown-grid">
+          <div class="time-box"><div class="time-num" id="days">00</div><div class="time-label">Días</div></div>
+          <div class="time-box"><div class="time-num" id="hours">00</div><div class="time-label">Hrs</div></div>
+          <div class="time-box"><div class="time-num" id="mins">00</div><div class="time-label">Min</div></div>
+          <div class="time-box"><div class="time-num" id="secs">00</div><div class="time-label">Seg</div></div>
+        </div>
+        <input type="password" id="pin-code" class="pin-input" placeholder="Código secreto..." oninput="checkPin(this.value)">
+        <p id="lock-error" style="color:#ff758f;font-size:12px;margin-top:10px;display:none">Código incorrecto</p>
+      </div>
+    </div>
+
+    <main id="scene">
+      <h2>UNA SORPRESA ESPECIAL</h2>
+      <div class="stage">
+        <svg viewBox="0 0 340 340" aria-label="Caja de regalo ilustrada">
+          <defs>
+            <linearGradient id="pink" x2="1" y2="1"><stop stop-color="#ff70a6" /><stop offset="1" stop-color="#b5179e" /></linearGradient>
+            <linearGradient id="purple" x2="1" y2="1"><stop stop-color="#7209b7" /><stop offset="1" stop-color="#3a0ca3" /></linearGradient>
+            <linearGradient id="gold" x2="1"><stop stop-color="#ffd166" /><stop offset="1" stop-color="#f77f00" /></linearGradient>
+          </defs>
+          <g fill="none" stroke-linecap="round" stroke-width="3">
+            <path d="M50 100l5-14 5 14 12 5-12 4-5 13-5-13-12-4z" stroke="#ffd166" />
+            <path d="M280 105l4-12 4 12 11 4-11 4-4 12-4-12-11-4z" stroke="#4cc9f0" />
+            <path d="M58 235l4-9 4 9 9 3-9 4-4 9-4-9-9-4z" stroke="#ff70a6" />
+            <path d="M275 240l5-12m-10 6h12" stroke="#b5179e" />
+          </g>
+          <ellipse cx="170" cy="285" rx="105" ry="16" fill="#7209b7" opacity=".3" />
+          <g class="body">
+            <path d="M78 145L126 121 274 139 239 161 237 270 93 270Z" fill="url(#purple)" stroke="#ffe5ff" stroke-width="4" stroke-linejoin="round" />
+            <path d="M93 145L239 161 237 270 93 270Z" fill="url(#pink)" stroke="#ffe5ff" stroke-width="4" stroke-linejoin="round" />
+            <path d="M153 152L190 156 189 270 153 270Z" fill="url(#gold)" stroke="#fff0c0" stroke-width="3" />
+            <path d="M111 185q-5 20 0 38" fill="none" stroke="#ffc3e8" stroke-width="4" stroke-linecap="round" />
+            <path d="M205 208l4-9 4 9 9 3-9 4-4 9-4-9-9-4z" fill="#ffe9a0" />
+            <path d="M119 242l3-7 4 7 7 3-7 3-4 7-3-7-7-3z" fill="#ffb8e4" />
+          </g>
+          <g class="lid">
+            <path d="M67 128L119 105 278 124 226 151Z" fill="#f72585" stroke="#fff0ff" stroke-width="4" stroke-linejoin="round" />
+            <path d="M67 128L226 151 226 170 67 145Z" fill="#b5179e" stroke="#fff0ff" stroke-width="4" stroke-linejoin="round" />
+            <path d="M226 151L278 124 278 143 226 170Z" fill="#7209b7" stroke="#fff0ff" stroke-width="4" stroke-linejoin="round" />
+            <path d="M170 126Q116 102 125 80Q138 61 170 120Z" fill="url(#gold)" stroke="#fff0c0" stroke-width="4" />
+            <path d="M171 125Q190 66 221 81Q243 103 171 125Z" fill="#ffb703" stroke="#fff0c0" stroke-width="4" />
+            <path d="M168 124Q132 140 145 163L174 135Z" fill="#fb8500" stroke="#fff0c0" stroke-width="4" />
+            <path d="M177 128Q211 136 205 158L174 136Z" fill="url(#gold)" stroke="#fff0c0" stroke-width="4" />
+            <path d="M163 121Q173 115 181 125L179 137 166 137Z" fill="#ff70a6" stroke="#fff0ff" stroke-width="3" />
+            <path d="M83 130l21 7m150-12 12 3" stroke="#fff" stroke-width="2.5" stroke-linecap="round" />
+          </g>
+        </svg>
+      </div>
+      <button class="main-btn" id="open">VER MI REGALO</button>
+    </main>
+
+    <div id="confetti"></div>
+    <div id="balloons"></div>
+
+    <div id="cake-scene">
+      <div class="ambient-layer" id="ambient-container"></div>
+      <div class="cake-wrapper-pro">
+        <div class="cake-candles-container">
+          <div class="candle-column" onclick="triggerCandle(1)">
+            <span class="candle-tag">Carta ✉️</span>
+            <div class="real-candle" id="c1"><div class="real-flame" id="flame1"></div><span class="wax-base"></span></div>
+          </div>
+          <div class="candle-column" onclick="triggerCandle(2)">
+            <span class="candle-tag">Juego 🎮</span>
+            <div class="real-candle" id="c2"><div class="real-flame" id="flame2"></div><span class="wax-base"></span></div>
+          </div>
+          <div class="candle-column" onclick="triggerCandle(3)">
+            <span class="candle-tag">Test ⚡</span>
+            <div class="real-candle" id="c3"><div class="real-flame" id="flame3"></div><span class="wax-base"></span></div>
+          </div>
+          <div class="candle-column" onclick="triggerCandle(4)">
+            <span class="candle-tag">Raspa 🎴</span>
+            <div class="real-candle" id="c4"><div class="real-flame" id="flame4"></div><span class="wax-base"></span></div>
+          </div>
+        </div>
+        <svg viewBox="0 0 360 350" style="width:100%;height:100%;overflow:visible;filter:drop-shadow(0 24px 36px rgba(0,0,0,0.58))">
+          <defs>
+            <radialGradient id="cakeAura" cx="50%" cy="42%" r="52%"><stop offset="0%" stop-color="#fff3b0" stop-opacity="0.7" /><stop offset="52%" stop-color="#ff8fab" stop-opacity="0.25" /><stop offset="100%" stop-color="#ff8fab" stop-opacity="0" /></radialGradient>
+            <linearGradient id="cakeWhiteBase" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#ffdce6" /><stop offset="28%" stop-color="#ffffff" /><stop offset="72%" stop-color="#fff0f5" /><stop offset="100%" stop-color="#f6a8c6" /></linearGradient>
+            <linearGradient id="dripPink" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ff8fab" /><stop offset="55%" stop-color="#ff4d8d" /><stop offset="100%" stop-color="#c9184a" /></linearGradient>
+            <linearGradient id="rosetteCream" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffffff" /><stop offset="65%" stop-color="#ffc2d1" /><stop offset="100%" stop-color="#ff5d8f" /></linearGradient>
+            <linearGradient id="plateRim" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#cbd5e1" /><stop offset="50%" stop-color="#f8fafc" /><stop offset="100%" stop-color="#94a3b8" /></linearGradient>
+          </defs>
+          <circle cx="180" cy="158" r="148" fill="url(#cakeAura)" />
+          <g fill="#ffd166" opacity="0.9">
+            <path d="M72 78 L75 86 L83 89 L75 92 L72 100 L69 92 L61 89 L69 86 Z" />
+            <path d="M286 72 L288 79 L295 81 L288 83 L286 90 L284 83 L277 81 L284 79 Z" />
+          </g>
+          <ellipse cx="180" cy="276" rx="132" ry="29" fill="#18032e" opacity="0.5" />
+          <ellipse cx="180" cy="266" rx="126" ry="27" fill="url(#plateRim)" stroke="#e2e8f0" stroke-width="2" />
+          <ellipse cx="180" cy="262" rx="108" ry="21" fill="#fff5f7" stroke="#fbcfe8" stroke-width="1.5" />
+          <path d="M80 144 L80 250 C80 272 280 272 280 250 L280 144 Z" fill="url(#cakeWhiteBase)" stroke="#f472b6" stroke-width="2" />
+          <path d="M80 144 C80 124 280 124 280 144 L280 186 C273 198 266 196 262 182 C257 169 249 172 246 199 C243 218 232 218 229 192 C226 173 216 173 211 188 C205 198 197 194 193 180 C187 171 175 173 171 206 C168 227 155 227 152 200 C149 178 138 178 133 190 C127 200 118 196 114 178 C109 165 99 167 95 190 C92 205 84 202 80 186 Z" fill="url(#dripPink)" stroke="#be185d" stroke-width="1.5" stroke-linejoin="round" />
+          <ellipse cx="180" cy="144" rx="100" ry="23" fill="#ffe5ec" stroke="#f9a8d4" stroke-width="2" />
+          <g fill="url(#rosetteCream)" stroke="#db2777" stroke-width="1.15">
+            <path d="M104 134 C99 122 119 119 124 130 C128 140 108 143 104 134 Z" />
+            <path d="M135 125 C132 114 152 112 155 122 C158 131 138 133 135 125 Z" />
+            <path d="M171 122 C169 112 189 112 191 122 C193 131 173 131 171 122 Z" />
+            <path d="M205 125 C208 114 228 116 225 126 C222 135 202 133 205 125 Z" />
+            <path d="M236 134 C240 122 260 125 255 136 C251 144 232 142 236 134 Z" />
+          </g>
+          <path d="M80 250 Q92 260 104 250 Q116 260 128 250 Q140 260 152 250 Q164 260 176 250 Q188 260 200 250 Q212 260 224 250 Q236 260 248 250 Q260 260 272 250 Q276 255 280 250" fill="none" stroke="#ff5d8f" stroke-width="5.5" stroke-linecap="round" />
+        </svg>
+      </div>
+      <div class="instruction-text" id="instruction">✨ Toca la primera vela (Carta) para empezar ✨</div>
+    </div>
+
+    <div class="modal-overlay" id="letter-modal">
+      <div class="paper-box">
+        <h3 style="color:#8d4a26;margin-top:0;font-size:24px;font-weight:normal">💌 𝒫𝒶𝓇𝒶 𝒜𝓃𝒶𝒽𝒾́</h3>
+        <div class="typed-wrap">
+          <span id="typed-text"></span>
+          <span class="pen-cursor" id="pen-cursor">✒️</span>
+        </div>
+        <button class="close-btn" id="letter-close-btn" style="display:none;background:#c97b63;color:#fff" onclick="closeModal('letter-modal')">Siguiente vela ✨</button>
+      </div>
+    </div>
+
+    <div class="modal-overlay" id="game-modal">
+      <div class="game-box">
+        <div class="game-badge">Mini juego · Vela 2</div>
+        <h3 style="color:#4cc9f0;margin-top:0;letter-spacing:1px">⚡ Atrapa los Pokémon</h3>
+        <p style="font-size:13px;color:#ffd6e0;margin:0 0 10px">Toca la Pokébola para capturarlos y llegar a 150 pts</p>
+        <div class="score-board">Puntos: <span id="score">0</span> / 150</div>
+        <div class="score-bar"><div class="score-bar-fill" id="score-bar-fill"></div></div>
+        <div class="pokeball-btn" id="pokeball-btn" onclick="tapPokeball()"></div>
+        <div class="poke-card-stage" id="poke-img-container"><p style="font-size:24px;margin:0">❓</p></div>
+        <div id="game-result" style="display:none;margin-top:15px">
+          <p style="color:#ffd166;font-weight:bold;font-size:16px">¡Acércate a mí para darte tus regalitos! ♥️</p>
+          <button class="close-btn" onclick="closeModal('game-modal')">Continuar ♥️</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-overlay" id="quiz-modal">
+      <div class="card-box">
+        <div class="game-badge">Test · Vela 3</div>
+        <h3 style="color:#ffd166;margin-top:0">⚡ ¿Qué Pokémon serías?</h3>
+        <div id="quiz-body">
+          <p id="quiz-question" style="font-weight:bold;color:#ffcad4"></p>
+          <div id="quiz-options"></div>
+        </div>
+        <div id="quiz-result" style="display:none">
+          <div id="result-img-box"></div>
+          <h4 style="color:#ffd166;margin:6px 0" id="result-title"></h4>
+          <p style="font-size:14px;color:#fff" id="result-desc"></p>
+          <button class="close-btn" onclick="closeModal('quiz-modal')">Siguiente vela ✨</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-overlay" id="scratch-modal">
+      <div class="card-box" id="scratch-box">
+        <h3 style="color:#ffd166;margin-top:0">🎴 Raspa una Tarjeta</h3>
+        <p id="scratch-subtitle">Desliza el dedo o el mouse para raspar y ver qué hay:</p>
+        <div class="scratch-container">
+          <div class="scratch-card-wrapper">
+            <div class="scratch-content green" id="c-content-1">🍦 Vale por un helado del que quieras</div>
+            <canvas class="scratch-canvas" id="scratchCanvas1" onmousedown="startScratch(event,1)" ontouchstart="startScratch(event,1)"></canvas>
+          </div>
+          <div class="scratch-card-wrapper">
+            <div class="scratch-content red" id="c-content-2">❌ Oh no, perdiste esto: 🛍️ Te compro lo que quieras (hasta $20)</div>
+            <canvas class="scratch-canvas" id="scratchCanvas2" onmousedown="startScratch(event,2)" ontouchstart="startScratch(event,2)"></canvas>
+          </div>
+          <div class="scratch-card-wrapper">
+            <div class="scratch-content red" id="c-content-3">❌ Oh no, perdiste esto: 🧸 Vale por un osito de peluche</div>
+            <canvas class="scratch-canvas" id="scratchCanvas3" onmousedown="startScratch(event,3)" ontouchstart="startScratch(event,3)"></canvas>
+          </div>
+        </div>
+        <p id="scratch-status" style="font-weight:bold;margin-top:10px"></p>
+        <button class="close-btn" id="scratch-close" style="display:none" onclick="finishCandle4()">¡Ver qué pasa! ✨</button>
+      </div>
+    </div>
+
+    <!-- JUEGO ESCONDIDO DE 6 NIVELES (VARIADO Y MÁS JUSTO) -->
+    <div class="modal-overlay secret-top" id="hardcore-modal">
+      <div class="hardcore-box">
+        <div class="game-badge">Modo secreto · 6 retos variados</div>
+        <div class="hardcore-hud">
+          <span id="hc-level-label">Reto 1 / 6</span>
+          <span class="hc-lives" id="hc-lives-label">♥♥♥</span>
+          <span id="hc-timer-label">0.0s</span>
+        </div>
+        <div class="hc-progress" id="hc-progress"></div>
+        <p id="hc-desc" style="font-size:13px;color:#ffd6e0;margin:0 0 10px 0"></p>
+        <div id="hardcore-arena"></div>
+        <p id="hc-msg" style="font-size:12px;color:#ffd166;min-height:18px;margin:10px 0 0 0"></p>
+        <button class="close-btn" style="background:#480ca8;color:#fff" onclick="closeHardcoreGame()">Cerrar</button>
+      </div>
+    </div>
+
+    <!-- CARTA SECRETA -->
+    <div class="modal-overlay secret-top" id="secret-letter-modal">
+      <div class="paper-box">
+        <h3 style="color:#8d4a26;margin-top:0;font-size:24px;font-weight:normal">💌 𝒞𝒶𝓇𝓉𝒶 𝒮ℯ𝒸𝓇ℯ𝓉𝒶</h3>
+        <div class="typed-wrap">
+          <span id="secret-typed-text"></span>
+          <span class="pen-cursor" id="secret-pen-cursor">✒️</span>
+        </div>
+        <button class="close-btn" id="secret-close-btn" style="display:none;background:#c97b63;color:#fff" onclick="closeModal('secret-letter-modal')">Guardar en el corazón ♥️</button>
+      </div>
+    </div>
+
+    <div id="darkness-screen">
+      <h2 style="color:#ff70a6;font-size:22px">Oh no... ¡se empieza a quedar todo a oscuras! 🕯️✨</h2>
+    </div>
+
+    <div id="final-screen">
+      <div class="final-pokemon-container">
+        <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/648.png" class="final-poke-img" alt="Meloetta">
+        <span style="font-size:40px">🎻🌸</span>
+        <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/25.png" class="final-poke-img" alt="Pikachu">
+      </div>
+      <h1 style="color:#fff;font-size:28px;margin:12px 0;text-shadow:0 0 20px #ff70a6">¡¡FELIZ CUMPLEAÑOS!!</h1>
+      <h2 style="color:#ffd166;font-size:20px;margin-bottom:14px;letter-spacing:1px">Espero te haya gustado! ✨💖</h2>
+      <p style="color:#ffcad4;font-size:14px;max-width:340px;line-height:1.6;margin-bottom:24px">
+        Gracias por ser esa persona tan increíble y especial estos casi dos años de amistad. ¡Que disfrutes al máximo tu día! 🥳
+      </p>
+      <button class="close-btn" onclick="location.reload()" style="font-size:16px;padding:12px 28px">🔄 Repetir la experiencia</button>
+    </div>
+  </div>
+
+  <script>
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else if (document.exitFullscreen) {
+        document.exitFullscreen();
+      }
+    }
+
+    const targetDate = new Date("July 10, 2027 00:00:00").getTime();
+
+    function updateCountdown() {
+      const d = targetDate - Date.now();
+      if (d <= 0) {
+        return unlockPage();
+      }
+      document.getElementById("days").textContent = String(Math.floor(d / 86400000)).padStart(2, "0");
+      document.getElementById("hours").textContent = String(Math.floor((d % 86400000) / 3600000)).padStart(2, "0");
+      document.getElementById("mins").textContent = String(Math.floor((d % 3600000) / 60000)).padStart(2, "0");
+      document.getElementById("secs").textContent = String(Math.floor((d % 60000) / 1000)).padStart(2, "0");
+    }
+
+    setInterval(updateCountdown, 1000);
+    updateCountdown();
+
+    function checkPin(val) {
+      if (val === "800907") {
+        unlockPage();
+      } else {
+        document.getElementById("lock-error").style.display = val.length >= 6 ? "block" : "none";
+      }
+    }
+
+    function promptCode() {
+      const c = prompt("Ingresa el código secreto para desbloquear:");
+      if (c === "800907") {
+        unlockPage();
+      } else if (c !== null) {
+        alert("Código incorrecto");
+      }
+    }
+
+    function unlockPage() {
+      const ls = document.getElementById("lock-screen");
+      ls.style.opacity = "0";
+      setTimeout(() => {
+        ls.style.display = "none";
+      }, 500);
+    }
+
+    /* MÚSICA ARMONIOSA: PROGRESIÓN DE CAJA MUSICAL + PAD CÁLIDO */
+    let audioCtx = null;
+    let masterBus = null;
+    let delayNode = null;
+    let isAudioActive = false;
+    let loopTimeout = null;
+
+    function ensureMusicBus() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        masterBus = audioCtx.createGain();
+        masterBus.gain.value = 1.35;
+
+        delayNode = audioCtx.createDelay(1.2);
+        delayNode.delayTime.value = 0.32;
+        const feedback = audioCtx.createGain();
+        feedback.gain.value = 0.28;
+        const wetGain = audioCtx.createGain();
+        wetGain.gain.value = 0.34;
+
+        delayNode.connect(feedback);
+        feedback.connect(delayNode);
+        delayNode.connect(wetGain);
+
+        masterBus.connect(audioCtx.destination);
+        wetGain.connect(audioCtx.destination);
+      }
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+    }
+
+    function playBellNote(freq, time, dur, amp, softPad = false) {
+      ensureMusicBus();
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = "lowpass";
+      filter.frequency.setValueAtTime(softPad ? 900 : Math.min(3200, freq * 4.8), time);
+      filter.frequency.exponentialRampToValueAtTime(softPad ? 380 : Math.max(480, freq * 1.5), time + dur + 0.6);
+      filter.connect(masterBus);
+      if (!softPad) {
+        filter.connect(delayNode);
+      }
+
+      const ratios = softPad ? [1, 1.5] : [1, 2, 3];
+      const gains = softPad ? [0.65, 0.25] : [1.0, 0.22, 0.06];
+
+      ratios.forEach((r, i) => {
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq * r, time);
+        if (i === 0) {
+          osc.detune.setValueAtTime((Math.random() - 0.5) * 5, time);
+        }
+        g.gain.setValueAtTime(0.0001, time);
+        g.gain.linearRampToValueAtTime(amp * gains[i], time + (softPad ? 0.22 : 0.018));
+        g.gain.exponentialRampToValueAtTime(0.0001, time + dur + (softPad ? 0.8 : 0.55));
+        osc.connect(g);
+        g.connect(filter);
+        osc.start(time);
+        osc.stop(time + dur + 1.0);
+      });
+    }
+
+    function playMelody() {
+      if (!isAudioActive) return;
+      try {
+        ensureMusicBus();
+        const bars = [
+          { chord: [261.63, 392.00], arp: [523.25, 659.25, 783.99, 659.25, 523.25, 659.25] },
+          { chord: [220.00, 329.63], arp: [440.00, 523.25, 659.25, 523.25, 440.00, 587.33] },
+          { chord: [174.61, 261.63], arp: [349.23, 440.00, 523.25, 659.25, 523.25, 440.00] },
+          { chord: [196.00, 293.66], arp: [392.00, 493.88, 587.33, 493.88, 392.00, 440.00] }
+        ];
+        let now = audioCtx.currentTime;
+        const step = 0.42;
+
+        bars.forEach((b) => {
+          playBellNote(b.chord[0] * 0.5, now, step * 5.5, 0.14, true);
+          b.arp.forEach((f, idx) => {
+            playBellNote(f, now + idx * step, step * 1.2, idx === 0 ? 0.2 : 0.13, false);
+          });
+          now += b.arp.length * step;
+        });
+
+        loopTimeout = setTimeout(() => {
+          if (isAudioActive) playMelody();
+        }, (now - audioCtx.currentTime) * 1000 - 80);
+      } catch (e) {}
+    }
+
+    function startAudio() {
+      isAudioActive = true;
+      document.getElementById("music-control").textContent = "🔊";
+      playMelody();
+    }
+
+    function toggleMusic() {
+      if (!isAudioActive) {
+        startAudio();
+      } else {
+        isAudioActive = false;
+        if (loopTimeout) clearTimeout(loopTimeout);
+        if (audioCtx) audioCtx.suspend();
+        document.getElementById("music-control").textContent = "🔇";
+      }
+    }
+
+    /* ESCENA PRINCIPAL */
+    const scene = document.querySelector("#scene");
+    const button = document.querySelector("#open");
+    const confetti = document.querySelector("#confetti");
+    const balloons = document.querySelector("#balloons");
+    const cakeScene = document.querySelector("#cake-scene");
+    const instruction = document.querySelector("#instruction");
+    const colors = ["#ff70a6", "#ffd166", "#4cc9f0", "#b5179e", "#ff9e00", "#48e5c2", "#ffc6ff"];
+
+    function createAmbientDecorations() {
+      const container = document.getElementById("ambient-container");
+      container.innerHTML = "";
+      const sparkColors = [
+        "rgba(255,209,102,0.55)",
+        "rgba(255,133,161,0.45)",
+        "rgba(114,239,221,0.35)",
+        "rgba(247,178,189,0.5)"
+      ];
+
+      for (let i = 0; i < 18; i++) {
+        const d = document.createElement("div");
+        d.className = "ambient-spark";
+        const s = (12 + Math.random() * 28) + "px";
+        d.style.width = d.style.height = s;
+        d.style.left = (12 + Math.random() * 76) + "vw";
+        d.style.top = (12 + Math.random() * 76) + "vh";
+        d.style.background = `radial-gradient(circle,${sparkColors[i % 4]} 0%,transparent 72%)`;
+        d.style.animationDuration = (3.5 + Math.random() * 4) + "s";
+        d.style.animationDelay = (Math.random() * 3) + "s";
+        container.appendChild(d);
+      }
+
+      for (let i = 0; i < 14; i++) {
+        const st = document.createElement("div");
+        st.className = "ambient-star";
+        st.style.left = (8 + Math.random() * 84) + "vw";
+        st.style.top = (8 + Math.random() * 84) + "vh";
+        st.style.animationDuration = (1.6 + Math.random() * 2.2) + "s";
+        st.style.animationDelay = (Math.random() * 2) + "s";
+        container.appendChild(st);
+      }
+    }
+
+    button.addEventListener("click", () => {
+      startAudio();
+      createAmbientDecorations();
+      scene.classList.add("open");
+      confetti.innerHTML = "";
+      balloons.innerHTML = "";
+
+      for (let i = 0; i < 120; i++) {
+        const b = document.createElement("i");
+        b.className = "bit";
+        b.style.left = Math.random() * 100 + "vw";
+        b.style.setProperty("--c", colors[Math.floor(Math.random() * colors.length)]);
+        b.style.setProperty("--t", 2.5 + Math.random() * 3 + "s");
+        b.style.setProperty("--d", Math.random() * 0.6 + "s");
+        b.style.setProperty("--x", (Math.random() - 0.5) * 250 + "px");
+        confetti.appendChild(b);
+      }
+
+      for (let i = 0; i < 16; i++) {
+        const b = document.createElement("i");
+        b.className = "balloon";
+        b.style.left = Math.random() * 100 + "vw";
+        b.style.setProperty("--c", colors[Math.floor(Math.random() * colors.length)]);
+        b.style.setProperty("--t", 6 + Math.random() * 4 + "s");
+        b.style.setProperty("--d", Math.random() * 1.5 + "s");
+        balloons.appendChild(b);
+      }
+
+      setTimeout(() => {
+        cakeScene.classList.add("active");
+        for (let i = 1; i <= 4; i++) {
+          setTimeout(() => {
+            document.querySelector("#flame" + i).classList.add("lit");
+          }, i * 700);
+        }
+        setTimeout(() => {
+          instruction.classList.add("show");
+        }, 3000);
+      }, 3500);
+    });
+
+    function closeModal(id) {
+      document.querySelector("#" + id).classList.remove("active");
+    }
+
+    function toScriptFont(text) {
+      const map = {
+        A: "𝒜", B: "ℬ", C: "𝒞", D: "𝒟", E: "ℰ", F: "ℱ", G: "𝒢", H: "ℋ", I: "ℐ", J: "𝒥",
+        K: "𝒦", L: "ℒ", M: "ℳ", N: "𝒩", O: "𝒪", P: "𝒫", Q: "𝒬", R: "ℛ", S: "𝒮", T: "𝒯",
+        U: "𝒰", V: "𝒱", W: "𝒲", X: "𝒳", Y: "𝒴", Z: "𝒵",
+        a: "𝒶", b: "𝒷", c: "𝒸", d: "𝒹", e: "ℯ", f: "𝒻", g: "ℊ", h: "𝒽", i: "𝒾", j: "𝒿",
+        k: "𝓀", l: "𝓁", m: "𝓂", n: "𝓃", o: "ℴ", p: "𝓅", q: "𝓆", r: "𝓇", s: "𝓈", t: "𝓉",
+        u: "𝓊", v: "𝓋", w: "𝓌", x: "𝓍", y: "𝓎", z: "𝓏"
+      };
+      return Array.from(text).map((ch) => map[ch] || ch).join("");
+    }
+
+    function startPenTyping(rawText, textElId, cursorElId, btnElId) {
+      const textEl = document.getElementById(textElId);
+      const cursorEl = document.getElementById(cursorElId);
+      const btnEl = document.getElementById(btnElId);
+      textEl.textContent = "";
+      cursorEl.style.display = "inline-block";
+      btnEl.style.display = "none";
+      const chars = Array.from(toScriptFont(rawText));
+      let idx = 0;
+
+      function step() {
+        if (idx < chars.length) {
+          textEl.textContent += chars[idx];
+          const ch = chars[idx];
+          idx++;
+          setTimeout(step, ch === " " ? 35 : (ch === "!" || ch === "," ? 125 : 38 + Math.random() * 32));
+        } else {
+          cursorEl.style.display = "none";
+          btnEl.style.display = "inline-block";
+        }
+      }
+      step();
+    }
+
+    const rawLetter = "Hola Anahís mira en este tiempo que nos llevamos conociendo me has parecido una persona increíble fantástica no sabes cuánto te aprecio me alegra haberte conocido hemos vivido muchas cosas juntos nos hemos reído nos hemos asustado jajaj nos hemos aconsejado y quiero que esta fecha sea muy especial para ti que sepas que eres importantísima en mi vida y en mi corazoncito te quiero muchísimo me alegro de haberte conocido hace casi más de dos años creo qué locura! Te aprecio mucho y que disfrutes al máximo ahora sigue con el resto de velitas ♥️🫂";
+    let letterStarted = false;
+
+    function triggerCandle(num) {
+      if (num > 1 && !document.querySelector("#flame" + (num - 1)).classList.contains("out")) {
+        return alert("¡Apaga la vela anterior primero!");
+      }
+      const f = document.querySelector("#flame" + num);
+      if (f.classList.contains("lit") && !f.classList.contains("out")) {
+        f.classList.add("out");
+        if (num === 1) {
+          document.querySelector("#letter-modal").classList.add("active");
+          if (!letterStarted) {
+            letterStarted = true;
+            startPenTyping(rawLetter, "typed-text", "pen-cursor", "letter-close-btn");
+          }
+          instruction.textContent = "✨ Ahora apaga la vela 2 (Juego) ✨";
+        } else if (num === 2) {
+          document.querySelector("#game-modal").classList.add("active");
+          instruction.textContent = "✨ Ahora apaga la vela 3 (Test) ✨";
+        } else if (num === 3) {
+          document.querySelector("#quiz-modal").classList.add("active");
+          loadQuizQuestion();
+          instruction.textContent = "✨ Ahora apaga la última vela (Raspa) ✨";
+        } else if (num === 4) {
+          document.querySelector("#scratch-modal").classList.add("active");
+          initScratchCanvases();
+        }
+      }
+    }
+
+    let score = 0;
+    const pokeRoster = [
+      { id: 25, name: "Pikachu" },
+      { id: 133, name: "Eevee" },
+      { id: 4, name: "Charmander" },
+      { id: 7, name: "Squirtle" },
+      { id: 1, name: "Bulbasaur" },
+      { id: 39, name: "Jigglypuff" },
+      { id: 175, name: "Togepi" },
+      { id: 648, name: "Meloetta" }
+    ];
+
+    function tapPokeball() {
+      if (score < 150) {
+        const ball = document.getElementById("pokeball-btn");
+        ball.classList.add("catch-pop");
+        setTimeout(() => ball.classList.remove("catch-pop"), 140);
+        score += 10;
+        document.querySelector("#score").textContent = score;
+        document.getElementById("score-bar-fill").style.width = (score / 150 * 100) + "%";
+        const p = pokeRoster[Math.floor(Math.random() * pokeRoster.length)];
+        document.querySelector("#poke-img-container").innerHTML = `
+          <div>
+            <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${p.id}.png" class="poke-img-display" alt="${p.name}">
+            <div style="font-size:12px;color:#ffd166;font-weight:bold">¡${p.name} atrapado!</div>
+          </div>
+        `;
+        playBellNote(523.25 + (score / 10) * 24, audioCtx ? audioCtx.currentTime : 0, 0.16, 0.12, false);
+        if (score >= 150) {
+          document.querySelector("#game-result").style.display = "block";
+          ball.style.pointerEvents = "none";
+        }
+      }
+    }
+
+    /* TEST POKÉMON CON MÁS OPCIONES (12 POKÉMON) */
+    const quizData = [
+      {
+        q: "1. ¿Cómo te preparas para un día importante?",
+        a: [
+          { text: "Con calma y buena vibra 💧", p: "Squirtle" },
+          { text: "Con toda la pasión 🔥", p: "Charmander" },
+          { text: "Con energía ⚡", p: "Pikachu" },
+          { text: "Con un toque elegante ✨", p: "Gardevoir" },
+          { text: "Improvisando 🦊", p: "Eevee" }
+        ]
+      },
+      {
+        q: "2. ¿Qué no puede faltar al salir?",
+        a: [
+          { text: "Un buen helado 🌸", p: "Jigglypuff" },
+          { text: "Risas y anécdotas 👻", p: "Gengar" },
+          { text: "Una plática de horas 🎻", p: "Meloetta" },
+          { text: "Siesta y comodidad 😴", p: "Snorlax" },
+          { text: "Algo nuevo 🥚", p: "Togepi" }
+        ]
+      },
+      {
+        q: "3. Si pasa algo chistoso en público...",
+        a: [
+          { text: "Ataque de risa 👻", p: "Gengar" },
+          { text: "Disimulo con estilo 🎀", p: "Sylveon" },
+          { text: "Me río con amigos ⚡", p: "Pikachu" },
+          { text: "Súper relajada 💧", p: "Squirtle" },
+          { text: "Defiendo el chiste 🥋", p: "Lucario" }
+        ]
+      },
+      {
+        q: "4. Si tuvieras un talento mágico...",
+        a: [
+          { text: "Tocar perfecto 🎻", p: "Meloetta" },
+          { text: "Teletransportarme ⚡", p: "Pikachu" },
+          { text: "Cuidar a todos 🎀", p: "Sylveon" },
+          { text: "Aura protectora 🥋", p: "Lucario" },
+          { text: "Helado infinito 🍦", p: "Jigglypuff" }
+        ]
+      },
+      {
+        q: "5. Te aprecian mucho porque eres...",
+        a: [
+          { text: "Tierna y positiva 🥚", p: "Togepi" },
+          { text: "Alegre y divertida 🦊", p: "Eevee" },
+          { text: "Leal y apasionada 🔥", p: "Charmander" },
+          { text: "Noble y brillante ✨", p: "Gardevoir" },
+          { text: "Paz absoluta 😴", p: "Snorlax" }
+        ]
+      }
+    ];
+
+    const pokeProfiles = {
+      Meloetta: { id: 648, desc: "Armonía pura, música y una luz que hace especial cualquier momento." },
+      Eevee: { id: 133, desc: "Versátil, carismática y llena de sorpresas bonitas." },
+      Pikachu: { id: 25, desc: "Chispa, alegría y energía que contagia a todos." },
+      Jigglypuff: { id: 39, desc: "Dulzura total y el mejor ambiente para reír." },
+      Charmander: { id: 4, desc: "Corazón valiente, calidez y ganas de comerte el mundo." },
+      Squirtle: { id: 7, desc: "Frescura, calma y buena vibra en cualquier plan." },
+      Gengar: { id: 94, desc: "Humor único, complicidad y cero aburrimiento." },
+      Togepi: { id: 175, desc: "Ternura genuina y suerte para quienes te rodean." },
+      Sylveon: { id: 700, desc: "Cariño sincero, detalles lindos y gran corazón." },
+      Lucario: { id: 448, desc: "Lealtad, carácter fuerte y mucha determinación." },
+      Gardevoir: { id: 282, desc: "Elegancia, empatía y una presencia inolvidable." },
+      Snorlax: { id: 143, desc: "Paz, abrazos gigantes y cero estrés." }
+    };
+
+    let currentQ = 0;
+    const pokeScores = {};
+
+    function loadQuizQuestion() {
+      if (currentQ < quizData.length) {
+        document.querySelector("#quiz-question").textContent = quizData[currentQ].q;
+        const opts = document.querySelector("#quiz-options");
+        opts.innerHTML = "";
+        quizData[currentQ].a.forEach((o) => {
+          const div = document.createElement("div");
+          div.className = "quiz-option";
+          div.textContent = o.text;
+          div.onclick = () => {
+            pokeScores[o.p] = (pokeScores[o.p] || 0) + 1;
+            currentQ++;
+            loadQuizQuestion();
+          };
+          opts.appendChild(div);
+        });
+      } else {
+        showQuizResult();
+      }
+    }
+
+    function showQuizResult() {
+      document.querySelector("#quiz-body").style.display = "none";
+      document.querySelector("#quiz-result").style.display = "block";
+      let top = "Meloetta";
+      let max = -1;
+      for (const k in pokeScores) {
+        if (pokeScores[k] > max) {
+          max = pokeScores[k];
+          top = k;
+        }
+      }
+      const profile = pokeProfiles[top] || pokeProfiles.Meloetta;
+      document.querySelector("#result-img-box").innerHTML = `
+        <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${profile.id}.png" class="poke-img-display" style="width:110px;height:110px">
+      `;
+      document.querySelector("#result-title").textContent = `¡Eres ${top}!`;
+      document.querySelector("#result-desc").textContent = profile.desc;
+    }
+
+    function initScratchCanvases() {
+      [1, 2, 3].forEach((id) => {
+        const c = document.getElementById("scratchCanvas" + id);
+        const ctx = c.getContext("2d");
+        c.width = c.offsetWidth;
+        c.height = c.offsetHeight;
+        ctx.fillStyle = "#959595";
+        ctx.fillRect(0, 0, c.width, c.height);
+        ctx.fillStyle = "#fff";
+        ctx.font = "bold 14px Arial";
+        ctx.textAlign = "center";
+        ctx.fillText("✨ Raspa aquí ✨", c.width / 2, c.height / 2 + 5);
+      });
+    }
+
+    let trapTriggered = false;
+
+    function startScratch(e, id) {
+      const c = document.getElementById("scratchCanvas" + id);
+      const ctx = c.getContext("2d");
+
+      function move(ev) {
+        const r = c.getBoundingClientRect();
+        const x = (ev.clientX || ev.touches[0].clientX) - r.left;
+        const y = (ev.clientY || ev.touches[0].clientY) - r.top;
+        ctx.globalCompositeOperation = "destination-out";
+        ctx.beginPath();
+        ctx.arc(x, y, 22, 0, Math.PI * 2);
+        ctx.fill();
+        const px = ctx.getImageData(0, 0, c.width, c.height).data;
+        let clr = 0;
+        for (let i = 3; i < px.length; i += 4) {
+          if (px[i] === 0) clr++;
+        }
+        if (clr > (px.length / 4) * 0.35 && !c.dataset.scraped) {
+          c.dataset.scraped = "true";
+          if (!trapTriggered) triggerTrap(id);
+        }
+      }
+
+      function stop() {
+        window.removeEventListener("mousemove", move);
+        window.removeEventListener("mouseup", stop);
+        window.removeEventListener("touchmove", move);
+        window.removeEventListener("touchend", stop);
+      }
+
+      window.addEventListener("mousemove", move);
+      window.addEventListener("mouseup", stop);
+      window.addEventListener("touchmove", move);
+      window.addEventListener("touchend", stop);
+    }
+
+    function triggerTrap(chosen) {
+      trapTriggered = true;
+      const opt = {
+        1: "🍦 Vale por un helado del que quieras",
+        2: "🛍️ Te compro lo que quieras (hasta $20)",
+        3: "🧸 Vale por un osito de peluche"
+      };
+      document.getElementById("c-content-" + chosen).textContent = opt[1];
+      document.getElementById("c-content-" + chosen).className = "scratch-content green";
+
+      [1, 2, 3].forEach((i) => {
+        if (i !== chosen) {
+          document.getElementById("scratchCanvas" + i).style.display = "none";
+          document.getElementById("c-content-" + i).textContent = "❌ Oh no, perdiste esto: " + opt[i];
+          document.getElementById("c-content-" + i).className = "scratch-content red";
+        }
+      });
+
+      const st = document.querySelector("#scratch-status");
+      st.style.color = "#ff758f";
+      st.textContent = "Oh no... ¡mira lo que perdiste 🤭!";
+
+      setTimeout(() => {
+        document.body.classList.add("shake");
+        st.style.color = "#ffd166";
+        st.textContent = "⚡ ¡¡ESPERA, ALGO ESTÁ PASANDO!! ⚡";
+
+        setTimeout(() => {
+          document.body.classList.remove("shake");
+          [1, 2, 3].forEach((i) => {
+            document.getElementById("c-content-" + i).className = "scratch-content green";
+            document.getElementById("c-content-" + i).textContent = opt[i];
+          });
+          st.style.color = "#52b788";
+          st.style.fontSize = "16px";
+          st.textContent = "¡¡HAS GANADO TODO!! Reclámalo cuando quieras 🎁✨";
+          document.querySelector("#scratch-close").style.display = "inline-block";
+        }, 2000);
+      }, 1800);
+    }
+
+    function finishCandle4() {
+      closeModal("scratch-modal");
+      const dark = document.querySelector("#darkness-screen");
+      dark.classList.add("active");
+      setTimeout(() => {
+        dark.classList.remove("active");
+        document.querySelector("#final-screen").classList.add("active");
+      }, 2500);
+    }
+
+    /* JUEGO ESCONDIDO DE 6 RETOS VARIADOS Y MÁS JUSTOS */
+    let hcLevel = 1;
+    let hcLives = 3;
+    let hcLoop = null;
+    let hcTimeout = null;
+    let hcActive = false;
+    const secretLetterRaw = "Hola Anahí, este día tan especial quiero felicitarte, que te la pases excelente y ya te dije todo en la primera velita. Esta carta es para decirte que te amo, te amo desde esa presentación en Navidad, te amo muchísimo, no puedo explicar con palabras lo que siento. Lo que te digo es que eres una mujer bella, increíble, graciosa, tu risa me encanta, tu forma de ser me enamoró totalmente y si pasaste ese juego quiero decirte que si quieres ser mi novia; esto lo escribí en diciembre, no sé si ya eres novia del Santiago de julio, pero en este momento te pido que seas mi novia y si ya lo eres que sepas que te amo mucho y te amaré por siempre.";
+
+    function renderProgressBar() {
+      const p = document.getElementById("hc-progress");
+      p.innerHTML = "";
+      for (let i = 1; i <= 6; i++) {
+        const s = document.createElement("div");
+        s.className = "hc-step" + (i < hcLevel ? " done" : (i === hcLevel ? " current" : ""));
+        p.appendChild(s);
+      }
+    }
+
+    function openHardcoreGame() {
+      hcLevel = 1;
+      hcLives = 3;
+      hcActive = true;
+      document.getElementById("hardcore-modal").classList.add("active");
+      setupHardcoreLevel(hcLevel);
+    }
+
+    function closeHardcoreGame() {
+      hcActive = false;
+      clearHardcoreTimers();
+      document.getElementById("hardcore-modal").classList.remove("active");
+    }
+
+    function clearHardcoreTimers() {
+      if (hcLoop) cancelAnimationFrame(hcLoop);
+      if (hcTimeout) clearTimeout(hcTimeout);
+    }
+
+    function updateLivesUI() {
+      document.getElementById("hc-lives-label").textContent =
+        "♥".repeat(Math.max(0, hcLives)) + "♡".repeat(Math.max(0, 3 - hcLives));
+    }
+
+    function setupHardcoreLevel(lvl) {
+      clearHardcoreTimers();
+      const arena = document.getElementById("hardcore-arena");
+      const label = document.getElementById("hc-level-label");
+      const timerEl = document.getElementById("hc-timer-label");
+      const desc = document.getElementById("hc-desc");
+      const msg = document.getElementById("hc-msg");
+
+      arena.innerHTML = "";
+      msg.textContent = "";
+      label.textContent = `Reto ${lvl} / 6`;
+      updateLivesUI();
+      renderProgressBar();
+
+      if (lvl === 1 || lvl === 5) {
+        const surviveMs = lvl === 1 ? 7000 : 9000;
+        const orbCount = lvl === 1 ? 6 : 9;
+        const speedBase = lvl === 1 ? 2.2 : 2.9;
+        desc.textContent = lvl === 1
+          ? "Calentamiento: esquiva los orbes suaves por 7s."
+          : "Última esquiva: mantén el punto dorado a salvo por 9s.";
+
+        const player = document.createElement("div");
+        player.className = "hc-player";
+        const w = arena.clientWidth || 360;
+        const h = arena.clientHeight || 282;
+        let px = w / 2;
+        let py = h / 2;
+        player.style.left = px + "px";
+        player.style.top = py + "px";
+        arena.appendChild(player);
+
+        const orbs = [];
+        for (let i = 0; i < orbCount; i++) {
+          const el = document.createElement("div");
+          el.className = "hc-orb";
+          const r = 11;
+          el.style.width = el.style.height = r * 2 + "px";
+          arena.appendChild(el);
+          const ang = Math.random() * Math.PI * 2;
+          orbs.push({
+            el,
+            x: 35 + Math.random() * (w - 70),
+            y: 35 + Math.random() * (h - 70),
+            vx: Math.cos(ang) * speedBase,
+            vy: Math.sin(ang) * speedBase,
+            r
+          });
+        }
+
+        function movePlayer(ev) {
+          const rect = arena.getBoundingClientRect();
+          const cx = ev.touches ? ev.touches[0].clientX : ev.clientX;
+          const cy = ev.touches ? ev.touches[0].clientY : ev.clientY;
+          px = Math.max(14, Math.min(rect.width - 14, cx - rect.left));
+          py = Math.max(14, Math.min(rect.height - 14, cy - rect.top));
+          player.style.left = px + "px";
+          player.style.top = py + "px";
+        }
+
+        arena.onpointermove = movePlayer;
+        arena.ontouchmove = movePlayer;
+
+        const start = performance.now();
+        function tick(now) {
+          if (!hcActive) return;
+          const elp = now - start;
+          timerEl.textContent = Math.max(0, (surviveMs - elp) / 1000).toFixed(1) + "s";
+
+          for (const o of orbs) {
+            o.x += o.vx;
+            o.y += o.vy;
+            if (o.x < o.r || o.x > (arena.clientWidth || w) - o.r) o.vx *= -1;
+            if (o.y < o.r || o.y > (arena.clientHeight || h) - o.r) o.vy *= -1;
+            o.el.style.left = (o.x - o.r) + "px";
+            o.el.style.top = (o.y - o.r) + "px";
+
+            if (Math.hypot(o.x - px, o.y - py) < o.r + 7.5) {
+              hcLives--;
+              updateLivesUI();
+              if (hcLives <= 0) {
+                hcLives = 3;
+                msg.textContent = "Sin vidas. Reintentando este reto...";
+                hcTimeout = setTimeout(() => setupHardcoreLevel(lvl), 900);
+              } else {
+                msg.textContent = "¡Rozón! Reintentando este mismo reto...";
+                hcTimeout = setTimeout(() => setupHardcoreLevel(lvl), 700);
+              }
+              return;
+            }
+          }
+
+          if (elp >= surviveMs) {
+            advanceHardcoreLevel();
+          } else {
+            hcLoop = requestAnimationFrame(tick);
+          }
+        }
+        hcLoop = requestAnimationFrame(tick);
+      } else if (lvl === 2) {
+        const needed = 8;
+        const limitMs = 13000;
+        let caught = 0;
+        let done = false;
+        desc.textContent = "Caza estelar: toca 8 estrellas doradas antes de que acabe el tiempo.";
+        timerEl.textContent = `0 / ${needed}`;
+
+        const gem = document.createElement("div");
+        gem.className = "hc-star-gem";
+        gem.textContent = "★";
+        arena.appendChild(gem);
+
+        function placeGem() {
+          const w = arena.clientWidth || 360;
+          const h = arena.clientHeight || 282;
+          gem.style.left = (38 + Math.random() * Math.max(40, w - 76)) + "px";
+          gem.style.top = (38 + Math.random() * Math.max(40, h - 76)) + "px";
+        }
+        placeGem();
+
+        gem.addEventListener("pointerdown", (ev) => {
+          ev.preventDefault();
+          ev.stopPropagation();
+          if (!hcActive || done) return;
+          caught++;
+          timerEl.textContent = `${caught} / ${needed}`;
+          playBellNote(587.33 + caught * 25, audioCtx ? audioCtx.currentTime : 0, 0.14, 0.13, false);
+          if (caught >= needed) {
+            done = true;
+            advanceHardcoreLevel();
+          } else {
+            placeGem();
+          }
+        });
+
+        const start = performance.now();
+        function tick(now) {
+          if (!hcActive || done) return;
+          const rem = limitMs - (now - start);
+          if (rem <= 0) {
+            done = true;
+            msg.textContent = "¡Casi! Reintentando caza estelar...";
+            hcTimeout = setTimeout(() => setupHardcoreLevel(lvl), 800);
+            return;
+          }
+          msg.textContent = `Tiempo: ${(rem / 1000).toFixed(1)}s`;
+          hcLoop = requestAnimationFrame(tick);
+        }
+        hcLoop = requestAnimationFrame(tick);
+      } else if (lvl === 3 || lvl === 6) {
+        const seqLen = lvl === 3 ? 4 : 5;
+        desc.textContent = `Memoria musical: repite la secuencia de ${seqLen} notas.`;
+        const grid = document.createElement("div");
+        grid.className = "hc-seq-grid";
+        const pads = [];
+        const scale = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25, 783.99];
+        const labels = ["♪", "♫", "✦", "❀", "✧", "♥", "♬", "★", "☼"];
+
+        for (let i = 0; i < 9; i++) {
+          const p = document.createElement("div");
+          p.className = "hc-pad";
+          p.textContent = labels[i];
+          p.onpointerdown = (ev) => {
+            ev.preventDefault();
+            handlePad(i);
+          };
+          grid.appendChild(p);
+          pads.push(p);
+        }
+        arena.appendChild(grid);
+
+        const seq = Array.from({ length: seqLen }, () => Math.floor(Math.random() * 9));
+        let idx = 0;
+        let accepting = false;
+        let i = 0;
+        timerEl.textContent = `${seqLen} notas`;
+
+        function playSeq() {
+          if (!hcActive) return;
+          if (i >= seq.length) {
+            accepting = true;
+            msg.textContent = "¡Tu turno!";
+            return;
+          }
+          const k = seq[i];
+          pads[k].classList.add("flash");
+          playBellNote(scale[k], audioCtx ? audioCtx.currentTime : 0, 0.24, 0.16, false);
+          hcTimeout = setTimeout(() => {
+            pads[k].classList.remove("flash");
+            i++;
+            hcTimeout = setTimeout(playSeq, 240);
+          }, 340);
+        }
+        hcTimeout = setTimeout(playSeq, 450);
+
+        function handlePad(k) {
+          if (!accepting || !hcActive) return;
+          pads[k].classList.add("flash");
+          playBellNote(scale[k], audioCtx ? audioCtx.currentTime : 0, 0.18, 0.14, false);
+          setTimeout(() => pads[k].classList.remove("flash"), 150);
+
+          if (k === seq[idx]) {
+            idx++;
+            timerEl.textContent = `${seqLen - idx} rest.`;
+            if (idx === seq.length) {
+              accepting = false;
+              advanceHardcoreLevel();
+            }
+          } else {
+            accepting = false;
+            msg.textContent = "Tranquila, escucha de nuevo...";
+            idx = 0;
+            i = 0;
+            accepting = false;
+            hcTimeout = setTimeout(playSeq, 750);
+          }
+        }
+      } else {
+        const needed = 12;
+        const limitMs = 14000;
+        let hits = 0;
+        let done = false;
+        desc.textContent = "Reflejos: toca 12 objetivos azules antes de que acabe el tiempo.";
+        timerEl.textContent = `0 / ${needed}`;
+
+        const target = document.createElement("div");
+        target.className = "hc-target";
+        arena.appendChild(target);
+
+        function place() {
+          const w = arena.clientWidth || 360;
+          const h = arena.clientHeight || 282;
+          target.style.left = (36 + Math.random() * Math.max(40, w - 72)) + "px";
+          target.style.top = (36 + Math.random() * Math.max(40, h - 72)) + "px";
+        }
+        place();
+
+        target.addEventListener("pointerdown", (ev) => {
+          ev.preventDefault();
+          ev.stopPropagation();
+          if (!hcActive || done) return;
+          hits++;
+          timerEl.textContent = `${hits} / ${needed}`;
+          playBellNote(523.25 + hits * 24, audioCtx ? audioCtx.currentTime : 0, 0.14, 0.14, false);
+          if (hits >= needed) {
+            done = true;
+            advanceHardcoreLevel();
+          } else {
+            place();
+          }
+        });
+
+        const start = performance.now();
+        function tick(now) {
+          if (!hcActive || done) return;
+          const rem = limitMs - (now - start);
+          if (rem <= 0) {
+            done = true;
+            msg.textContent = "¡Por poquito! Reintentando...";
+            hcTimeout = setTimeout(() => setupHardcoreLevel(lvl), 800);
+            return;
+          }
+          msg.textContent = `Tiempo: ${(rem / 1000).toFixed(1)}s`;
+          hcLoop = requestAnimationFrame(tick);
+        }
+        hcLoop = requestAnimationFrame(tick);
+      }
+    }
+
+    function advanceHardcoreLevel() {
+      clearHardcoreTimers();
+      const arena = document.getElementById("hardcore-arena");
+      arena.classList.remove("hc-arena-flash");
+      void arena.offsetWidth;
+      arena.classList.add("hc-arena-flash");
+      playBellNote(659.25, audioCtx ? audioCtx.currentTime : 0, 0.35, 0.16, false);
+
+      if (hcLevel < 6) {
+        hcLevel++;
+        renderProgressBar();
+        document.getElementById("hc-msg").textContent = "¡Reto superado! Pasando al siguiente...";
+        hcTimeout = setTimeout(() => setupHardcoreLevel(hcLevel), 650);
+      } else {
+        closeHardcoreGame();
+        document.getElementById("secret-letter-modal").classList.add("active");
+        startPenTyping(secretLetterRaw, "secret-typed-text", "secret-pen-cursor", "secret-close-btn");
+      }
+    }
+  </script>
+</body>
+</html>
